@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CalcSci Angular • Graphing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CalcSci • Mobile</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
@@ -14,129 +14,113 @@
         .title-font { font-family: 'Space Grotesk', sans-serif; }
         .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.15); }
         .nav-active { background: rgba(249,115,22,0.2); color: #fb923c; }
+        .calc-btn { transition: transform 0.1s; }
+        .calc-btn:active { transform: scale(0.9); }
+        @media (max-width: 640px) {
+            .calc-btn { font-size: 1.1rem !important; }
+            .display-text { font-size: 2.25rem !important; }
+        }
     </style>
 </head>
 <body class="bg-zinc-950 text-white">
-    <div class="max-w-6xl mx-auto p-6">
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-8">
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-blue-500 rounded-2xl flex items-center justify-center">
-                    <i class="fas fa-calculator text-3xl"></i>
+    <!-- Mobile-first container -->
+    <div class="h-[100dvh] max-w-md mx-auto flex flex-col p-3">
+        <!-- Compact Header -->
+        <div class="flex items-center justify-between mb-2 flex-shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-blue-500 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-calculator"></i>
                 </div>
-                <div>
-                    <h1 class="title-font text-4xl font-semibold tracking-tight">CalcSci <span class="text-orange-400">Angular</span></h1>
-                    <p class="text-zinc-400">Calculatrice + Graphing avancé</p>
-                </div>
+                <h1 class="title-font text-2xl font-semibold">CalcSci</h1>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="px-4 py-2 glass rounded-2xl text-sm flex items-center gap-2">
-                    <i class="fas fa-globe text-green-400"></i>
-                    <span>Angular 18 Ready</span>
-                </div>
+            <div class="flex items-center gap-1 bg-white/10 rounded-2xl p-1">
+                <button onclick="switchTab(0)" id="tab-0" class="nav-active px-3 py-1 rounded-xl text-xs font-medium">Calc</button>
+                <button onclick="switchTab(1)" id="tab-1" class="px-3 py-1 rounded-xl text-xs font-medium">Graph</button>
             </div>
         </div>
 
-        <!-- Tabs -->
-        <div class="flex gap-2 mb-6">
-            <button onclick="switchTab(0)" id="tab-0"
-                class="nav-active px-6 py-2 rounded-2xl font-medium flex items-center gap-2">
-                <i class="fas fa-calculator"></i> <span>Calculatrice</span>
-            </button>
-            <button onclick="switchTab(1)" id="tab-1"
-                class="px-6 py-2 rounded-2xl font-medium flex items-center gap-2 hover:bg-white/10">
-                <i class="fas fa-chart-line"></i> <span>Graphing</span>
-            </button>
-        </div>
+        <!-- Calculator View -->
+        <div id="tab-content-0" class="flex-1 flex flex-col min-h-0">
+            <div class="glass rounded-3xl p-4 flex-1 flex flex-col">
+                <!-- History -->
+                <div id="history" class="h-8 text-[10px] text-zinc-400 text-right overflow-y-auto mb-1 font-mono"></div>
+                
+                <!-- Display -->
+                <div class="flex-1 flex items-end justify-end mb-4">
+                    <div id="display" class="display-text text-right text-5xl font-light tracking-tighter break-all">0</div>
+                </div>
 
-        <!-- Calculator Tab -->
-        <div id="tab-content-0">
-            <div class="max-w-md mx-auto">
-                <div class="glass rounded-3xl p-8 shadow-2xl">
-                    <div id="history" class="h-12 text-zinc-400 text-right text-sm overflow-y-auto mb-3 font-mono"></div>
-                    <div id="display" class="text-right text-6xl font-light tracking-tighter min-h-[100px] flex items-end justify-end p-6 bg-black/60 rounded-2xl mb-8">0</div>
+                <!-- Keyboard -->
+                <div class="grid grid-cols-4 gap-2 flex-1">
+                    <button onclick="clearAll()" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-lg font-medium text-red-400">AC</button>
+                    <button onclick="backspace()" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-lg"><i class="fas fa-backspace"></i></button>
+                    <button onclick="appendToDisplay('(')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-xl">(</button>
+                    <button onclick="appendToDisplay(')')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-xl">)</button>
 
-                    <div class="grid grid-cols-4 gap-3">
-                        <button onclick="clearAll()" class="btn col-span-1 aspect-square glass rounded-3xl text-xl font-medium text-red-400">AC</button>
-                        <button onclick="backspace()" class="btn col-span-1 aspect-square glass rounded-3xl text-xl"><i class="fas fa-backspace"></i></button>
-                        <button onclick="appendToDisplay('(')" class="btn col-span-1 aspect-square glass rounded-3xl text-2xl">(</button>
-                        <button onclick="appendToDisplay(')')" class="btn col-span-1 aspect-square glass rounded-3xl text-2xl">)</button>
+                    <button onclick="appendScientific('sin')" class="calc-btn scientific col-span-1 aspect-square rounded-2xl text-sm">sin</button>
+                    <button onclick="appendScientific('cos')" class="calc-btn scientific col-span-1 aspect-square rounded-2xl text-sm">cos</button>
+                    <button onclick="appendScientific('tan')" class="calc-btn scientific col-span-1 aspect-square rounded-2xl text-sm">tan</button>
+                    <button onclick="appendToDisplay('/')" class="calc-btn operator col-span-1 aspect-square rounded-2xl text-3xl">÷</button>
 
-                        <button onclick="appendScientific('sin')" class="btn scientific col-span-1 aspect-square rounded-3xl text-lg">sin</button>
-                        <button onclick="appendScientific('cos')" class="btn scientific col-span-1 aspect-square rounded-3xl text-lg">cos</button>
-                        <button onclick="appendScientific('tan')" class="btn scientific col-span-1 aspect-square rounded-3xl text-lg">tan</button>
-                        <button onclick="appendToDisplay('/')" class="btn operator col-span-1 aspect-square rounded-3xl text-4xl">÷</button>
+                    <button onclick="appendScientific('log')" class="calc-btn scientific col-span-1 aspect-square rounded-2xl text-sm">log</button>
+                    <button onclick="appendScientific('ln')" class="calc-btn scientific col-span-1 aspect-square rounded-2xl text-sm">ln</button>
+                    <button onclick="appendToDisplay('√')" class="calc-btn scientific col-span-1 aspect-square rounded-2xl text-2xl">√</button>
+                    <button onclick="appendToDisplay('*')" class="calc-btn operator col-span-1 aspect-square rounded-2xl text-3xl">×</button>
 
-                        <button onclick="appendScientific('log')" class="btn scientific col-span-1 aspect-square rounded-3xl text-lg">log</button>
-                        <button onclick="appendScientific('ln')" class="btn scientific col-span-1 aspect-square rounded-3xl text-lg">ln</button>
-                        <button onclick="appendToDisplay('√')" class="btn scientific col-span-1 aspect-square rounded-3xl text-3xl">√</button>
-                        <button onclick="appendToDisplay('*')" class="btn operator col-span-1 aspect-square rounded-3xl text-4xl">×</button>
+                    <button onclick="appendToDisplay('7')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">7</button>
+                    <button onclick="appendToDisplay('8')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">8</button>
+                    <button onclick="appendToDisplay('9')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">9</button>
+                    <button onclick="appendToDisplay('-')" class="calc-btn operator col-span-1 aspect-square rounded-2xl text-4xl font-light">−</button>
 
-                        <button onclick="appendToDisplay('7')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">7</button>
-                        <button onclick="appendToDisplay('8')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">8</button>
-                        <button onclick="appendToDisplay('9')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">9</button>
-                        <button onclick="appendToDisplay('-')" class="btn operator col-span-1 aspect-square rounded-3xl text-5xl font-light">−</button>
+                    <button onclick="appendToDisplay('4')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">4</button>
+                    <button onclick="appendToDisplay('5')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">5</button>
+                    <button onclick="appendToDisplay('6')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">6</button>
+                    <button onclick="appendToDisplay('+')" class="calc-btn operator col-span-1 aspect-square rounded-2xl text-3xl font-light">+</button>
 
-                        <button onclick="appendToDisplay('4')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">4</button>
-                        <button onclick="appendToDisplay('5')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">5</button>
-                        <button onclick="appendToDisplay('6')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">6</button>
-                        <button onclick="appendToDisplay('+')" class="btn operator col-span-1 aspect-square rounded-3xl text-4xl font-light">+</button>
+                    <button onclick="appendToDisplay('1')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">1</button>
+                    <button onclick="appendToDisplay('2')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">2</button>
+                    <button onclick="appendToDisplay('3')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-3xl font-light">3</button>
+                    <button onclick="calculate()" class="calc-btn col-span-1 row-span-2 bg-gradient-to-br from-orange-500 to-amber-500 rounded-2xl text-4xl font-light text-white flex items-center justify-center">=</button>
 
-                        <button onclick="appendToDisplay('1')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">1</button>
-                        <button onclick="appendToDisplay('2')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">2</button>
-                        <button onclick="appendToDisplay('3')" class="btn col-span-1 aspect-square glass rounded-3xl text-4xl font-light">3</button>
-                        <button onclick="calculate()" class="btn col-span-1 row-span-2 bg-gradient-to-br from-orange-500 to-amber-500 rounded-3xl text-5xl font-light text-white flex items-center justify-center">=</button>
-
-                        <button onclick="appendToDisplay('0')" class="btn col-span-2 aspect-square glass rounded-3xl text-4xl font-light">0</button>
-                        <button onclick="appendToDisplay('.')" class="btn col-span-1 aspect-square glass rounded-3xl text-5xl font-light">.</button>
-                    </div>
+                    <button onclick="appendToDisplay('0')" class="calc-btn col-span-2 aspect-square glass rounded-2xl text-3xl font-light">0</button>
+                    <button onclick="appendToDisplay('.')" class="calc-btn col-span-1 aspect-square glass rounded-2xl text-4xl font-light">.</button>
                 </div>
             </div>
         </div>
 
-        <!-- Graphing Tab -->
-        <div id="tab-content-1" class="hidden">
-            <div class="max-w-4xl mx-auto">
-                <div class="glass rounded-3xl p-8">
-                    <div class="flex items-center justify-between mb-6">
-                        <div>
-                            <h2 class="text-2xl font-semibold">Graphing Mode</h2>
-                            <p class="text-zinc-400 text-sm">Trace des courbes de fonctions</p>
-                        </div>
-                        <button onclick="plotFunction()" 
-                            class="px-6 py-3 bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl font-medium flex items-center gap-2 hover:brightness-110">
-                            <i class="fas fa-play"></i> <span>Tracer</span>
-                        </button>
-                    </div>
+        <!-- Graphing View -->
+        <div id="tab-content-1" class="hidden flex-1 flex flex-col min-h-0">
+            <div class="glass rounded-3xl p-4 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="text-lg font-semibold">Graphing</div>
+                    <button onclick="plotFunction()" class="px-4 py-1.5 bg-orange-500 rounded-2xl text-sm font-medium flex items-center gap-1.5">
+                        <i class="fas fa-play text-xs"></i> <span>Tracer</span>
+                    </button>
+                </div>
 
-                    <div class="flex gap-4 mb-6">
-                        <div class="flex-1">
-                            <label class="text-sm text-zinc-400 block mb-1">Fonction f(x)</label>
-                            <input id="function-input" type="text" value="sin(x)" 
-                                class="w-full bg-black/60 border border-white/20 rounded-2xl px-5 py-3 text-xl font-mono focus:outline-none focus:border-orange-500">
-                            <p class="text-[10px] text-zinc-500 mt-1">Exemples: sin(x), x^2 - 3x + 2, cos(x) * x</p>
-                        </div>
-                        <div class="w-32">
-                            <label class="text-sm text-zinc-400 block mb-1">De</label>
-                            <input id="x-min" type="number" value="-10" class="w-full bg-black/60 border border-white/20 rounded-2xl px-4 py-3 text-center">
-                        </div>
-                        <div class="w-32">
-                            <label class="text-sm text-zinc-400 block mb-1">À</label>
-                            <input id="x-max" type="number" value="10" class="w-full bg-black/60 border border-white/20 rounded-2xl px-4 py-3 text-center">
-                        </div>
+                <div class="flex gap-2 mb-3">
+                    <div class="flex-1">
+                        <input id="function-input" type="text" value="sin(x)" 
+                            class="w-full bg-black/60 border border-white/20 rounded-2xl px-4 py-2 text-sm font-mono">
                     </div>
+                    <div class="flex gap-2">
+                        <input id="x-min" type="number" value="-10" class="w-16 bg-black/60 border border-white/20 rounded-2xl px-2 py-2 text-center text-sm">
+                        <input id="x-max" type="number" value="10" class="w-16 bg-black/60 border border-white/20 rounded-2xl px-2 py-2 text-center text-sm">
+                    </div>
+                </div>
 
-                    <div class="bg-black/60 rounded-3xl p-4">
-                        <canvas id="graph-canvas" width="800" height="400" class="w-full rounded-2xl"></canvas>
-                    </div>
+                <div class="flex-1 min-h-0 bg-black/60 rounded-2xl p-2">
+                    <canvas id="graph-canvas" class="w-full h-full"></canvas>
+                </div>
 
-                    <div class="flex justify-between mt-4 text-xs text-zinc-400">
-                        <div>Utilise la molette pour zoomer • Glisse pour déplacer</div>
-                        <button onclick="clearGraph()" class="hover:text-white">Effacer</button>
-                    </div>
+                <div class="flex justify-between mt-2 text-[10px] text-zinc-400">
+                    <div>Zoom • Glisse</div>
+                    <button onclick="clearGraph()" class="hover:text-white">Effacer</button>
                 </div>
             </div>
         </div>
+
+        <div class="text-center mt-2 text-[9px] text-zinc-500 flex-shrink-0">Made with ❤️ par Grok • Angular Ready</div>
     </div>
 
     <script>
@@ -149,9 +133,10 @@
             document.getElementById('tab-0').classList.toggle('nav-active', tab === 0);
             document.getElementById('tab-1').classList.toggle('nav-active', tab === 1);
             currentTab = tab;
+            if (tab === 1 && chartInstance) chartInstance.resize();
         }
 
-        // Calculator logic (same as before, simplified)
+        // Calculator
         let display = document.getElementById('display');
         let history = document.getElementById('history');
         let currentInput = '0';
@@ -179,77 +164,44 @@
         function calculate() {
             try {
                 let expr = currentInput.replace(/√/g, 'Math.sqrt').replace(/×/g, '*').replace(/÷/g, '/');
-                if (isDegreeMode) {
-                    expr = expr.replace(/sin\(/g, 'Math.sin((Math.PI/180)*').replace(/cos\(/g, 'Math.cos((Math.PI/180)*').replace(/tan\(/g, 'Math.tan((Math.PI/180)*');
-                }
+                if (isDegreeMode) expr = expr.replace(/sin\(/g, 'Math.sin((Math.PI/180)*').replace(/cos\(/g, 'Math.cos((Math.PI/180)*').replace(/tan\(/g, 'Math.tan((Math.PI/180)*');
                 let result = eval(expr);
-                history.innerHTML += `<div>${currentInput} = ${result}</div>`;
+                history.innerHTML = `<div>${currentInput} = ${result}</div>`;
                 currentInput = result.toString();
                 isNewCalculation = true;
                 updateDisplay();
             } catch(e) { currentInput = 'Erreur'; updateDisplay(); }
         }
 
-        // Graphing with Chart.js
+        // Graphing
         function plotFunction() {
             const funcStr = document.getElementById('function-input').value;
-            const xMin = parseFloat(document.getElementById('x-min').value);
-            const xMax = parseFloat(document.getElementById('x-max').value);
-
-            if (!funcStr) return alert('Entre une fonction !');
+            const xMin = parseFloat(document.getElementById('x-min').value) || -10;
+            const xMax = parseFloat(document.getElementById('x-max').value) || 10;
 
             const ctx = document.getElementById('graph-canvas');
             if (chartInstance) chartInstance.destroy();
 
-            const xValues = [];
-            const yValues = [];
-            const step = (xMax - xMin) / 400;
+            const xValues = [], yValues = [];
+            const step = (xMax - xMin) / 200;
 
             for (let x = xMin; x <= xMax; x += step) {
-                xValues.push(x);
+                xValues.push(x.toFixed(1));
                 try {
-                    // Use math.js for safe evaluation
-                    const y = math.evaluate(funcStr, { x: x });
+                    const y = math.evaluate(funcStr, { x });
                     yValues.push(isFinite(y) ? y : null);
-                } catch(e) {
-                    yValues.push(null);
-                }
+                } catch(e) { yValues.push(null); }
             }
 
             chartInstance = new Chart(ctx, {
                 type: 'line',
-                data: {
-                    labels: xValues,
-                    datasets: [{
-                        label: `f(x) = ${funcStr}`,
-                        data: yValues,
-                        borderColor: '#fb923c',
-                        borderWidth: 3,
-                        fill: false,
-                        tension: 0.1,
-                        pointRadius: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: true, position: 'top' } },
-                    scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#a1a1aa' } },
-                        y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#a1a1aa' } }
-                    }
-                }
+                data: { labels: xValues, datasets: [{ label: funcStr, data: yValues, borderColor: '#fb923c', borderWidth: 2.5, tension: 0.2, pointRadius: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.1)' } }, y: { grid: { color: 'rgba(255,255,255,0.1)' } } } }
             });
         }
 
-        function clearGraph() {
-            if (chartInstance) {
-                chartInstance.destroy();
-                chartInstance = null;
-            }
-        }
+        function clearGraph() { if (chartInstance) { chartInstance.destroy(); chartInstance = null; } }
 
-        // Keyboard support
         document.addEventListener('keydown', (e) => {
             if (currentTab === 0) {
                 if (e.key === 'Enter') calculate();
@@ -258,14 +210,8 @@
             }
         });
 
-        // Init
         updateDisplay();
-        // Default plot
-        setTimeout(() => {
-            document.getElementById('function-input').value = 'sin(x)';
-            // Auto plot on load
-            plotFunction();
-        }, 800);
+        setTimeout(() => { plotFunction(); }, 600);
     </script>
 </body>
 </html>
